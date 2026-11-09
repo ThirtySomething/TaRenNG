@@ -150,19 +150,35 @@ class Collection:
         downloads: list[Movie] = self._fstool.get_downloads(collection_root)
         for download in downloads:
             moviename: str = download.get_filename()
+            path_src: Path = collection_root / Defines.FOLDER_NAME_DOWNLOADS / moviename
+            if not path_src.is_file():
+                self._logger.debug(f"Download [{path_src}] was already processed, skipping")
+                continue
             episode: Episode | None = self._episodelist.get_episode_by_filename(moviename)
             if episode is None:
                 self._logger.warning(f"No episode found for [{download}], ignoring")
                 continue
             self._logger.debug(f"Found [{episode}] for [{download}]")
             # Rename downloaded file to new scheme
-            path_src: Path = collection_root / Defines.FOLDER_NAME_DOWNLOADS / Path(moviename)
             path_dst: Path = collection_root / Defines.FOLDER_NAME_DOWNLOADS / str(episode)
-            path_src.rename(path_dst)
+            if path_src != path_dst and path_dst.exists():
+                movie_dst: Movie = Movie(path_dst, EpisodeState.ES_DOWNLOADED)
+                if download.get_filesize() > movie_dst.get_filesize():
+                    self._trash.trash(collection_root, movie_dst)
+                else:
+                    self._trash.trash(collection_root, download)
+                    continue
+            if path_src != path_dst:
+                path_src.rename(path_dst)
             if not path_dst.exists():
                 self._logger.error(f"Failure during rename of [{path_src}]")
                 continue
-            movie: Movie | None = self._movielist.get_movie_by_name(str(episode))
+            movie: Movie | None = None
+            for episode_state, folder in Defines.FOLDER_LIST_MOVIE.items():
+                existing_movie: Path = collection_root / folder / str(episode)
+                if existing_movie.is_file():
+                    movie = Movie(existing_movie, episode_state)
+                    break
             path_src = collection_root / Defines.FOLDER_NAME_DOWNLOADS / str(episode)
             if movie is None:
                 # Movie not in collection, move to unseen
