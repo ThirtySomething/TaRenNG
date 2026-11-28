@@ -4,6 +4,8 @@ from logging import Logger
 from pathlib import Path
 
 import bs4
+from mutagen import MutagenError
+from mutagen.mp4 import MP4
 
 from .config import Config
 from .defines import Defines
@@ -173,6 +175,14 @@ class Collection:
             if not path_dst.exists():
                 self._logger.error(f"Failure during rename of [{path_src}]")
                 continue
+            try:
+                mp4_file: MP4 = MP4(path_dst)
+                if mp4_file.tags is not None:
+                    mp4_file.delete()
+                    self._logger.info(f"Removed metadata from [{path_dst}]")
+            except (MutagenError, OSError):
+                self._logger.exception(f"Failed to remove metadata from [{path_dst}]")
+                raise
             movie: Movie | None = None
             for episode_state, folder in Defines.FOLDER_LIST_MOVIE.items():
                 existing_movie: Path = collection_root / folder / str(episode)

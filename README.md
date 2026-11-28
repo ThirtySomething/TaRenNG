@@ -8,6 +8,7 @@ Based on my experiences with the origin [TaRen][url_taren] and the AI crap I'm h
 - Check, if the movie collection folder exists (see config option "app"/"collection_root"). If the folder does not exist, abort the program.
 - Ensure required infrastructure folders exists. Try to create them if they do not exist (see `tarenng/collection.py`).
 - Mark all folders except the `unseen` folder with `.ignore` file - this folders excluded from [Jellyfin's][url_jellyfin] search index.
+- Remove Mutagen-supported embedded metadata tags from downloaded MP4 files after renaming them to the canonical Tatort filename. Non-standard MP4 metadata may remain.
 
 ## The config options
 
