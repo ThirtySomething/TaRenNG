@@ -10,6 +10,20 @@ Based on my experiences with the origin [TaRen][url_taren] and the AI crap I'm h
 - Mark all folders except the `unseen` folder with `.ignore` file - this folders excluded from [Jellyfin's][url_jellyfin] search index.
 - Remove Mutagen-supported embedded metadata tags from downloaded MP4 files after renaming them to the canonical Tatort filename. Non-standard MP4 metadata may remain.
 
+## One-time metadata cleanup
+
+Run `strip_metadata.py` with the collection root to scan MP4 files recursively. It defaults to a dry-run and reports which supported metadata tags would be removed:
+
+```powershell
+python strip_metadata.py "V:\Tatort"
+```
+
+After reviewing the dry-run, add `--apply` to remove the tags:
+
+```powershell
+python strip_metadata.py "V:\Tatort" --apply
+```
+
 ## The config options
 
 The configuration is stored in `tarenng.json` next to the application. The file is
